@@ -9,6 +9,9 @@ SCREEN_HEIGHT = 650
 SCREEN_WIDTH = 1250
 FPS = 60
 
+#special variables for sizing
+sprite_multiplier = 4
+
 #Loading/building Game
 class Game:
     def __init__(self):
@@ -38,58 +41,64 @@ class Game:
 
 # Object class, works as a parent for every object in the game
 class Object:
-    def __init__(self, screen, x, y, name, sprite_filename):
+    def __init__(self, screen, x, y, name):
         self.name = name
-        self.sprite = pygame.image.load(sprite_filename)
-        self.sprite = pygame.transform.scale(self.sprite, (self.sprite.get_width()*2,self.sprite.get_height()*2))
         self.display = screen
         self.x = x
         self.y = y
-    def call_self(self):
-        print("Hi, my name is", self.name)
+    def debug_call(self):
+        print("Hi!")
     def draw(self):
         self.display.blit(self.sprite,(self.x,self.y))
-    def hit_by(self, body):
-        object_hit_box = pygame.rect(self.x,self.y,self.sprite.get_width(),self.sprite.get_height())
-        return object_hit_box.collidepoint(body.x,body.y)
+
+#Object subclasses, as in Player, Destructable, Enemy
+class Player(Object):
+    def __init__(self, screen, x, y, sprite_filename):
+        self.sprite = pygame.image.load(sprite_filename)
+        self.sprite = pygame.transform.scale(self.sprite, (self.sprite.get_width()*sprite_multiplier,self.sprite.get_height()*sprite_multiplier))
+        self.display = screen
+        self.x = x
+        self.y = y
+        self.debug_call()
+
+class Destructable(Object):
+    def __init__(self, screen, x, y, sprite_filename, break_time):
+        self.display = screen
+        self.sprite = pygame.image.load(sprite_filename)
+        self.sprite = pygame.transform.scale(self.sprite, (self.sprite.get_width() * sprite_multiplier, self.sprite.get_height() * sprite_multiplier))
+        self.x = x
+        self.y = y
+        self.break_time = break_time
 
 #Open world gameplay
 class Open_world:
-
     def __init__(self, display, gameStateManager):
         self.font1 = pygame.font.SysFont("comicsansms", 28)
         self.display = display
         self.gameStateManager = gameStateManager
         self.speed = 3
-        self.new_obj = Object(self.display, self.display.get_width()/2, self.display.get_height()/2, "John", "graphics/TESTPLAYER.png")
+        self.player = Player(self.display, 0, 0, "graphics/player1_down_idle.png")
         self.treeList = []
-        for i in range(random.randint(5, 20)):
-            tree_x = 0
-            tree_y = 0
-            self.tree = Object(self.display, tree_x, tree_y, "Tree", "graphics/TESTTREE.png")
-            for prev_tree in self.treeList:
-                while self.tree.hit_by(prev_tree):
-                    tree_x = random.randint(0, self.display.get_width())
-                    tree_y = random.randint(0, self.display.get_height())
-            self.tree = Object(self.display, tree_x, tree_y, "Tree", "graphics/TESTTREE.png")
+        for i in range(random.randint(2, 10)):
+            self.tree = Destructable(self.display, random.randint(0,self.display.get_width()), random.randint(0,self.display.get_height()), "graphics/tree.png", 50)
             self.treeList.append(self.tree)
 
     def run(self):
-        self.display.fill('blue')
-        self.new_obj.draw()
+        self.display.fill((92, 182, 138))
+        self.player.draw()
 
         for self.tree in self.treeList:
             self.tree.draw()
 
         pressedKeys = pygame.key.get_pressed()
         if pressedKeys[pygame.K_RIGHT]:
-            self.new_obj.x += self.speed
+            self.player.x += self.speed
         if pressedKeys[pygame.K_LEFT]:
-            self.new_obj.x -= self.speed
+            self.player.x -= self.speed
         if pressedKeys[pygame.K_UP]:
-            self.new_obj.y -= self.speed
+            self.player.y -= self.speed
         if pressedKeys[pygame.K_DOWN]:
-            self.new_obj.y += self.speed
+            self.player.y += self.speed
 
         caption1 = self.font1.render("Got ur dogs out?", True, (0, 0, 0))
         self.display.blit(caption1, (100, 100))
