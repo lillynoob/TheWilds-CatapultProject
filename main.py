@@ -14,16 +14,22 @@ class Game:
         self.screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
         self.clock = pygame.time.Clock()
 
-        self.gameStateManager = GameStateManager()
+        self.gameStateManager = GameStateManager('start')
         self.level = Level(self.screen, self.gameStateManager)
         self.start = Start(self.screen, self.gameStateManager)
 
+        self.states = {'start':self.start, 'level':self.level}
     def run(self):
         while True:
-            for event in pygame.event.get('start'):
+            for event in pygame.event.get():
                 if event.type == pygame.QUIT:
                     pygame.quit()
                     sys.exit()
+                if event.type == pygame.KEYDOWN:
+                    self.gameStateManager.set_state('level')
+
+            self.states[self.gameStateManager.get_state()].run()
+
             pygame.display.update()
             self.clock.tick(FPS)
 
