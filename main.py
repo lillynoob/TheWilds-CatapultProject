@@ -27,22 +27,60 @@ class Game:
                 if event.type == pygame.QUIT:
                     pygame.quit()
                     sys.exit()
-                if event.type == pygame.KEYDOWN:
-                    self.gameStateManager.set_state('open_world')
+            pressed_Keys = pygame.key.get_pressed()
+            if pressed_Keys[pygame.K_t]:
+                self.gameStateManager.set_state('open_world')
 
             self.states[self.gameStateManager.get_state()].run()
 
             pygame.display.update()
             self.clock.tick(FPS)
 
+# Object class, works as a parent for every object in the game
+class Object:
+    def __init__(self, screen, x, y, name, sprite_filename):
+        self.name = name
+        self.sprite = pygame.image.load(sprite_filename)
+        self.sprite = pygame.transform.scale(self.sprite, (self.sprite.get_width()*2,self.sprite.get_height()*2))
+        self.display = screen
+        self.x = x
+        self.y = y
+    def call_self(self):
+        print("Hi, my name is", self.name)
+    def draw(self):
+        self.display.blit(self.sprite,(self.x,self.y))
+
 #Open world gameplay
 class Open_world:
+
     def __init__(self, display, gameStateManager):
         self.font1 = pygame.font.SysFont("comicsansms", 28)
         self.display = display
         self.gameStateManager = gameStateManager
+        self.speed = 3
+        self.new_obj = Object(self.display, 0, 0, "John", "graphics/TESTPLAYER.png")
+        self.treeList = []
+        for i in range(random.randint(2, 10)):
+            self.tree = Object(self.display, random.randint(0,self.display.get_width()),random.randint(0,self.display.get_height()), "Tree", "graphics/TESTTREE.png")
+            self.treeList.append(self.tree)
+
     def run(self):
         self.display.fill('blue')
+        self.new_obj.draw()
+
+        for self.tree in self.treeList:
+            self.tree.draw()
+
+        pressedKeys = pygame.key.get_pressed()
+        if pressedKeys[pygame.K_RIGHT]:
+            self.new_obj.x += self.speed
+        if pressedKeys[pygame.K_LEFT]:
+            self.new_obj.x -= self.speed
+        if pressedKeys[pygame.K_UP]:
+            self.new_obj.y -= self.speed
+        if pressedKeys[pygame.K_DOWN]:
+            self.new_obj.y += self.speed
+
         caption1 = self.font1.render("Got ur dogs out?", True, (0, 0, 0))
         self.display.blit(caption1, (100, 100))
 
