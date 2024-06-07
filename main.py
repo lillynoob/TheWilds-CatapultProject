@@ -1,3 +1,4 @@
+#Imports
 import pygame
 import sys
 import time
@@ -8,6 +9,7 @@ SCREEN_HEIGHT = 800
 SCREEN_WIDTH = 1550
 FPS = 60
 
+#Loading/building Game
 class Game:
     def __init__(self):
         pygame.init()
@@ -15,10 +17,10 @@ class Game:
         self.clock = pygame.time.Clock()
 
         self.gameStateManager = GameStateManager('start')
-        self.level = Level(self.screen, self.gameStateManager)
+        self.open_world = Open_world(self.screen, self.gameStateManager)
         self.start = Start(self.screen, self.gameStateManager)
 
-        self.states = {'start':self.start, 'level':self.level}
+        self.states = {'start':self.start, 'open_world':self.open_world}
     def run(self):
         while True:
             for event in pygame.event.get():
@@ -26,20 +28,22 @@ class Game:
                     pygame.quit()
                     sys.exit()
                 if event.type == pygame.KEYDOWN:
-                    self.gameStateManager.set_state('level')
+                    self.gameStateManager.set_state('open_world')
 
             self.states[self.gameStateManager.get_state()].run()
 
             pygame.display.update()
             self.clock.tick(FPS)
 
-class Level:
+#Open world gameplay
+class Open_world:
     def __init__(self,display,gameStateManager):
         self.display = display
         self.gameStateManager = gameStateManager
     def run(self):
         self.display.fill('blue')
 
+#Start Screen/character chooser
 class Start:
     def __init__(self,display,gameStateManager):
         self.display = display
@@ -47,6 +51,7 @@ class Start:
     def run(self):
         self.display.fill('red')
 
+#Game state manager for scenes
 class GameStateManager:
     def __init__(self,currentState):
         self.currentState = currentState
