@@ -37,11 +37,14 @@ class Game:
 
 #Open world gameplay
 class Open_world:
-    def __init__(self,display,gameStateManager):
+    def __init__(self, display, gameStateManager):
+        self.font1 = pygame.font.SysFont("comicsansms", 28)
         self.display = display
         self.gameStateManager = gameStateManager
     def run(self):
         self.display.fill('blue')
+        caption1 = self.font1.render("Got ur dogs out?", True, (0, 0, 0))
+        self.display.blit(caption1, (100, 100))
 
 #Start Screen/character chooser
 class Start:
