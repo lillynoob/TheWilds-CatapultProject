@@ -5,8 +5,8 @@ import time
 import random
 
 #Game Window
-SCREEN_HEIGHT = 800
-SCREEN_WIDTH = 1550
+SCREEN_HEIGHT = 650
+SCREEN_WIDTH = 1250
 FPS = 60
 
 #Loading/building Game
