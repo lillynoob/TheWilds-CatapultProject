@@ -49,6 +49,9 @@ class Object:
         print("Hi, my name is", self.name)
     def draw(self):
         self.display.blit(self.sprite,(self.x,self.y))
+    def hit_by(self, body):
+        object_hit_box = pygame.rect(self.x,self.y,self.sprite.get_width(),self.sprite.get_height())
+        return object_hit_box.collidepoint(body.x,body.y)
 
 #Open world gameplay
 class Open_world:
@@ -58,10 +61,17 @@ class Open_world:
         self.display = display
         self.gameStateManager = gameStateManager
         self.speed = 3
-        self.new_obj = Object(self.display, 0, 0, "John", "graphics/TESTPLAYER.png")
+        self.new_obj = Object(self.display, self.display.get_width()/2, self.display.get_height()/2, "John", "graphics/TESTPLAYER.png")
         self.treeList = []
-        for i in range(random.randint(2, 10)):
-            self.tree = Object(self.display, random.randint(0,self.display.get_width()),random.randint(0,self.display.get_height()), "Tree", "graphics/TESTTREE.png")
+        for i in range(random.randint(5, 20)):
+            tree_x = 0
+            tree_y = 0
+            self.tree = Object(self.display, tree_x, tree_y, "Tree", "graphics/TESTTREE.png")
+            for prev_tree in self.treeList:
+                while self.tree.hit_by(prev_tree):
+                    tree_x = random.randint(0, self.display.get_width())
+                    tree_y = random.randint(0, self.display.get_height())
+            self.tree = Object(self.display, tree_x, tree_y, "Tree", "graphics/TESTTREE.png")
             self.treeList.append(self.tree)
 
     def run(self):
