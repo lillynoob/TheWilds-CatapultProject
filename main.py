@@ -20,7 +20,7 @@ class Game:
 
     def run(self):
         while True:
-            for event in pygame.event.get():
+            for event in pygame.event.get('start'):
                 if event.type == pygame.QUIT:
                     pygame.quit()
                     sys.exit()
@@ -28,26 +28,26 @@ class Game:
             self.clock.tick(FPS)
 
 class Level:
-    def __init__(selfself,display,gameStateManager):
+    def __init__(self,display,gameStateManager):
         self.display = display
         self.gameStateManager = gameStateManager
     def run(self):
         self.display.fill('blue')
 
 class Start:
-    def __init__(selfself,display,gameStateManager):
+    def __init__(self,display,gameStateManager):
         self.display = display
         self.gameStateManager = gameStateManager
     def run(self):
         self.display.fill('red')
 
 class GameStateManager:
-    def__init__(self, currentState):
+    def __init__(self,currentState):
         self.currentState = currentState
     def get_state(self):
         return self.currentState
     def set_state(self, state):
-        self.currentState =
+        self.currentState = state
 
 if __name__ == '__main__':
     game = Game()
