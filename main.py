@@ -50,15 +50,18 @@ class Object:
         print("Hi!")
     def draw(self):
         self.display.blit(self.sprite,(self.x,self.y))
+    def collide(self):
+        pass #for isaiah to finish
 
 #Object subclasses, as in Player, Destructable, Enemy
 class Player(Object):
-    def __init__(self, screen, x, y, sprite_filename):
+    def __init__(self, screen, x, y, sprite_filename, speed):
         self.sprite = pygame.image.load(sprite_filename)
         self.sprite = pygame.transform.scale(self.sprite, (self.sprite.get_width()*sprite_multiplier,self.sprite.get_height()*sprite_multiplier))
         self.display = screen
         self.x = x
         self.y = y
+        self.speed = speed
         self.debug_call()
 
 class Destructable(Object):
@@ -76,12 +79,12 @@ class Open_world:
         self.font1 = pygame.font.SysFont("comicsansms", 28)
         self.display = display
         self.gameStateManager = gameStateManager
-        self.speed = 3
-        self.player = Player(self.display, 0, 0, "graphics/player1_down_idle.png")
+        self.player = Player(self.display, 0, 0, "graphics/player1_down_idle.png", 5)
+        self.first_tree = Destructable(self.display, random.randint(0, self.display.get_width()),random.randint(0, self.display.get_height()), "graphics/tree.png", 50)
         self.treeList = []
-        for i in range(random.randint(2, 10)):
-            self.tree = Destructable(self.display, random.randint(0,self.display.get_width()), random.randint(0,self.display.get_height()), "graphics/tree.png", 50)
-            self.treeList.append(self.tree)
+        self.treeList.append(self.first_tree)
+
+
 
     def run(self):
         self.display.fill((92, 182, 138))
@@ -92,16 +95,14 @@ class Open_world:
 
         pressedKeys = pygame.key.get_pressed()
         if pressedKeys[pygame.K_RIGHT]:
-            self.player.x += self.speed
+            self.player.x += self.player.speed
         if pressedKeys[pygame.K_LEFT]:
-            self.player.x -= self.speed
+            self.player.x -= self.player.speed
         if pressedKeys[pygame.K_UP]:
-            self.player.y -= self.speed
+            self.player.y -= self.player.speed
         if pressedKeys[pygame.K_DOWN]:
-            self.player.y += self.speed
+            self.player.y += self.player.speed
 
-        caption1 = self.font1.render("Got ur dogs out?", True, (0, 0, 0))
-        self.display.blit(caption1, (100, 100))
 
 #Start Screen/character chooser
 class Start:
