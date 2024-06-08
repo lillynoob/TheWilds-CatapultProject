@@ -83,7 +83,7 @@ class Open_world:
         self.first_tree = Destructable(self.display, random.randint(0, self.display.get_width()),random.randint(0, self.display.get_height()), "graphics/tree.png", 50)
         self.treeList = []
         self.treeList.append(self.first_tree)
-
+        print('die')
 
 
     def run(self):
