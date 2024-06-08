@@ -39,6 +39,7 @@ class Game:
             pygame.display.update()
             self.clock.tick(FPS)
 
+
 # Object class, works as a parent for every object in the game
 class Object:
     def __init__(self, screen, x, y, name):
@@ -64,6 +65,11 @@ class Player(Object):
         self.speed = speed
         self.debug_call()
 
+    def Hitbox_Player(self):
+        self.hitbox_player = self.sprite.get_rect()
+
+
+
 class Destructable(Object):
     def __init__(self, screen, x, y, sprite_filename, break_time):
         self.display = screen
@@ -72,6 +78,10 @@ class Destructable(Object):
         self.x = x
         self.y = y
         self.break_time = break_time
+
+    def Hitbox_object(self):
+        self.hitbox_object = self.sprite.get_rect()
+
 
 #Open world gameplay
 class Open_world:
