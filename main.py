@@ -46,12 +46,13 @@ class Object:
         self.display = screen
         self.x = x
         self.y = y
+        self.hitbox = hitbox = pygame.Rect(self.x,self.y,self.sprite.get_width(),self.sprite.get_height())
     def debug_call(self):
         print("Hi!")
     def draw(self):
         self.display.blit(self.sprite,(self.x,self.y))
-    def collide(self):
-        pass #for isaiah to finish
+    def collides(self,body):
+        return hitbox.collidepoint(body.x,body.y)
 
 #Object subclasses, as in Player, Destructable, Enemy
 class Player(Object):
@@ -72,6 +73,9 @@ class Destructable(Object):
         self.x = x
         self.y = y
         self.break_time = break_time
+        self.player_stop = False
+        self.hitbox = pygame.Rect(self.x,self.y,self.sprite.get_width(),self.sprite.get_height())
+
 
 #Open world gameplay
 class Open_world:
@@ -80,18 +84,38 @@ class Open_world:
         self.display = display
         self.gameStateManager = gameStateManager
         self.player = Player(self.display, 0, 0, "graphics/player1_down_idle.png", 5)
-        self.first_tree = Destructable(self.display, random.randint(0, self.display.get_width()),random.randint(0, self.display.get_height()), "graphics/tree.png", 50)
+        first_tree = Destructable(self.display, 0, 0, "graphics/tree.png", 5)
         self.treeList = []
-        self.treeList.append(self.first_tree)
-        print('die')
+        self.treeList.append(first_tree)
+        print(self.treeList)
+        new_tree_x = random.randint(0, self.display.get_width())
+        new_tree_y = random.randint(0, self.display.get_height())
+        for i in range(random.randint(10,20)):
+            for trees in self.treeList:
+                hitbox = pygame.Rect(trees.x,trees.y,trees.sprite.get_width(),trees.sprite.get_height())
+                while hitbox.collidepoint(new_tree_x,new_tree_y):
+                    new_tree_x = random.randint(0,self.display.get_width())
+                    new_tree_y = random.randint(0,self.display.get_height())
+            new_tree = Destructable(self.display, new_tree_x, new_tree_y, "graphics/tree.png", 5)
+            self.treeList.append(new_tree)
+
+        print(self.treeList)
+
 
 
     def run(self):
         self.display.fill((92, 182, 138))
         self.player.draw()
 
-        for self.tree in self.treeList:
-            self.tree.draw()
+        for tree in self.treeList:
+            tree.draw()
+            if tree.hitbox.collidepoint(pygame.mouse.get_pos()) and pygame.mouse.get_pressed()[0]:
+                self.treeList.remove(tree)
+
+
+
+
+
 
         pressedKeys = pygame.key.get_pressed()
         if pressedKeys[pygame.K_RIGHT]:
