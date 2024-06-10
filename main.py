@@ -12,9 +12,6 @@ FPS = 60
 #special variables for sizing
 sprite_multiplier = 4
 
-#Material variables
-global_wood = 0
-global_stone = 0
 
 #Loading/building Game
 class Game:
@@ -22,6 +19,12 @@ class Game:
         pygame.init()
         self.screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
         self.clock = pygame.time.Clock()
+
+        pygame.display.set_caption("The Wilds")
+
+        # Material variables
+        self.WOOD = 0
+        self.STONE = 0
 
         self.gameStateManager = GameStateManager('start')
         self.open_world = Open_world(self.screen, self.gameStateManager)
@@ -34,8 +37,8 @@ class Game:
                 if event.type == pygame.QUIT:
                     pygame.quit()
                     sys.exit()
-            pressed_Keys = pygame.key.get_pressed()
-            if pressed_Keys[pygame.K_t]:
+            pressed_keys = pygame.key.get_pressed()
+            if pressed_keys[pygame.K_t]:
                 self.gameStateManager.set_state('open_world')
 
             self.states[self.gameStateManager.get_state()].run()
@@ -51,12 +54,10 @@ class Object:
         self.x = x
         self.y = y
         self.hitbox = hitbox = pygame.Rect(self.x,self.y,self.sprite.get_width(),self.sprite.get_height())
-    def debug_call(self):
-        print("Hi!")
     def draw(self):
         self.display.blit(self.sprite,(self.x,self.y))
     def collides(self,body):
-        return hitbox.collidepoint(body.x,body.y)
+        return self.hitbox.collidepoint(body.x,body.y)
 
 #Object subclasses, as in Player, Destructable, Enemy
 class Player(Object):
@@ -80,7 +81,6 @@ class Player(Object):
         self.x = x
         self.y = y
         self.speed = speed
-        self.debug_call()
 
     def Hitbox_Player(self):
         self.hitbox_player = self.sprite.get_rect()
@@ -110,39 +110,65 @@ class Open_world:
         self.display = display
         self.gameStateManager = gameStateManager
         self.player = Player(self.display, 0, 0, 5)
-        first_tree = Destructable(self.display, 0, 0, "graphics/tree.png", 5)
+        first_rock = Destructable(self.display, random.randint(0,self.display.get_width()), random.randint(0,self.display.get_height()), "graphics/rock.png", 5)
+        first_tree = Destructable(self.display, random.randint(0,self.display.get_width()), random.randint(0,self.display.get_height()), "graphics/tree.png", 2)
         self.treeList = []
         self.treeList.append(first_tree)
+        self.rockList = []
+        self.rockList.append(first_rock)
 
-        print(self.treeList)
         new_tree_x = random.randint(0, self.display.get_width())
         new_tree_y = random.randint(0, self.display.get_height())
-        for i in range(random.randint(10,20)):
+        for i in range(random.randint(8, 16)):
             for trees in self.treeList:
-                hitbox = pygame.Rect(trees.x,trees.y,trees.sprite.get_width(),trees.sprite.get_height())
-                while hitbox.collidepoint(new_tree_x,new_tree_y):
-                    new_tree_x = random.randint(0,self.display.get_width())
-                    new_tree_y = random.randint(0,self.display.get_height())
+                hitbox = pygame.Rect(trees.x, trees.y, trees.sprite.get_width(), trees.sprite.get_height())
+                while hitbox.collidepoint(new_tree_x, new_tree_y):
+                    new_tree_x = random.randint(0, self.display.get_width())
+                    new_tree_y = random.randint(0, self.display.get_height())
             new_tree = Destructable(self.display, new_tree_x, new_tree_y, "graphics/tree.png", 5)
             self.treeList.append(new_tree)
 
-        font = pygame.font.SysFont("helveticams", 28)
+        new_rock_x = random.randint(0, self.display.get_width())
+        new_rock_y = random.randint(0, self.display.get_height())
+        for i in range(random.randint(4, 8)):
+            for rocks in self.rockList:
+                hitbox = pygame.Rect(rocks.x, rocks.y, rocks.sprite.get_width(), rocks.sprite.get_height())
+                while hitbox.collidepoint(new_rock_x, new_rock_y):
+                    new_rock_x = random.randint(0, self.display.get_width())
+                    new_rock_y = random.randint(0, self.display.get_height())
+            new_rock = Destructable(self.display, new_rock_x, new_rock_y, "graphics/rock.png", 5)
+            self.treeList.append(new_rock)
 
-        self.wood_score = font.render("Wood: " + str(global_wood), True, (0,0,0))
-        #this is so I can commit again ignore, why can't I just do it again i hate this
+        global font
+        font = pygame.font.SysFont("helveticams", 28)
+        self.wood_score = font.render("Wood: " + str(game.WOOD) + " Stone: " + str(game.STONE), True, (0,0,0))
+
 
 
     def run(self):
         self.display.fill((92, 182, 138))
         self.player.draw()
+
+        for rock in self.rockList:
+            rock.draw()
+
+
         for tree in self.treeList:
             tree.draw()
+
 
         for tree in self.treeList:
             if tree.hitbox.collidepoint(pygame.mouse.get_pos()) and pygame.mouse.get_pressed()[0]:
                 self.treeList.remove(tree)
+                game.WOOD += 1
 
 
+
+        for rock in self.rockList:
+            if rock.hitbox.collidepoint(pygame.mouse.get_pos()) and pygame.mouse.get_pressed()[0]:
+                self.rockList.remove(rock)
+
+        self.wood_score = font.render("Wood: " + str(game.WOOD) + " Stone: " + str(game.STONE), True, (0,0,0))
         self.display.blit(self.wood_score, (100, 100))
 
         pressedKeys = pygame.key.get_pressed()
@@ -161,11 +187,20 @@ class Open_world:
 
 #Start Screen/character chooser
 class Start:
-    def __init__(self,display,gameStateManager):
-        self.display = display
+    def __init__(self, screen,gameStateManager):
+        self.display = screen
         self.gameStateManager = gameStateManager
+        self.play_button = pygame.image.load('graphics/play_button.png')
+        self.play_button_down = pygame.image.load('graphics/play_button_down.png')
+
     def run(self):
         self.display.fill('red')
+        current_image = self.play_button
+        current_image = pygame.transform.scale(current_image, (self.play_button.get_width() * 15, self.play_button.get_height() * 10))
+        button_rect = pygame.Rect(SCREEN_WIDTH/2 - current_image.get_width()/2, SCREEN_HEIGHT/2 - current_image.get_height()/2, current_image.get_width(), current_image.get_height())
+        if pygame.mouse.get_pressed()[0] and button_rect.collidepoint(pygame.mouse.get_pos()):
+            self.gameStateManager.set_state('open_world')
+        self.display.blit(current_image, (SCREEN_WIDTH/2 - current_image.get_width()/2, SCREEN_HEIGHT/2 - current_image.get_height()/2))
 
 #Game state manager for scenes
 class GameStateManager:
