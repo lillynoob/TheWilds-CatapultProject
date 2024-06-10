@@ -1,19 +1,19 @@
-#Imports
+# Imports
 import pygame
 import sys
 import time
 import random
 
-#Game Window
+# Game Window
 SCREEN_HEIGHT = 650
 SCREEN_WIDTH = 1250
 FPS = 30
 
-#special variables for sizing
+# special variables for sizing
 sprite_multiplier = 4
 
 
-#Loading/building Game
+# Loading/building Game
 class Game:
     def __init__(self):
         pygame.init()
@@ -53,11 +53,8 @@ class Object:
         self.display = screen
         self.x = x
         self.y = y
-        self.hitbox = hitbox = pygame.Rect(self.x,self.y,self.sprite.get_width(),self.sprite.get_height())
     def draw(self):
         self.display.blit(self.sprite,(self.x,self.y))
-    def collides(self,body):
-        return self.hitbox.collidepoint(body.x,body.y)
 
 #Object subclasses, as in Player, Destructable, Enemy
 class Player(Object):
@@ -82,9 +79,6 @@ class Player(Object):
         self.y = y
         self.speed = speed
 
-    def Hitbox_Player(self):
-        self.hitbox_player = self.sprite.get_rect()
-
 
 
 class Destructable(Object):
@@ -97,8 +91,6 @@ class Destructable(Object):
         self.break_time = break_time
         self.player_stop = False
         self.hitbox = pygame.Rect(self.x,self.y,self.sprite.get_width(),self.sprite.get_height())
-
-
     def Hitbox_object(self):
         self.hitbox_object = self.sprite.get_rect()
 
@@ -110,8 +102,8 @@ class Open_world:
         self.display = display
         self.gameStateManager = gameStateManager
         self.player = Player(self.display, 0, 0, 10)
-        first_rock = Destructable(self.display, random.randint(0,self.display.get_width()), random.randint(0,self.display.get_height()), "graphics/rock.png", 5)
-        first_tree = Destructable(self.display, random.randint(0,self.display.get_width()), random.randint(0,self.display.get_height()), "graphics/tree.png", 2)
+        first_rock = Destructable(self.display, random.randint(0, self.display.get_width()), random.randint(0,self.display.get_height()), "graphics/rock.png", 5)
+        first_tree = Destructable(self.display, random.randint(0, self.display.get_width()), random.randint(0,self.display.get_height()), "graphics/tree.png", 2)
         self.treeList = []
         self.treeList.append(first_tree)
         self.rockList = []
@@ -203,25 +195,9 @@ class Village:
 
 
     def run(self):
-        self.display.fill((92, 182, 138))
         self.display.blit(self.bg, (0, 0))
 
         self.player.draw()
-
-        for rock in self.rockList:
-            rock.draw()
-        for tree in self.treeList:
-            tree.draw()
-
-        if pygame.mouse.get_pressed()[0]:
-            for tree in self.treeList:
-                if tree.hitbox.collidepoint(pygame.mouse.get_pos()):
-                    self.treeList.remove(tree)
-                    game.WOOD += 1
-            for rock in self.rockList:
-                if rock.hitbox.collidepoint(pygame.mouse.get_pos()):
-                    self.rockList.remove(rock)
-                    game.STONE += 1
 
         self.wood_score = font.render(("Wood: " + str(game.WOOD) + " Stone: " + str(game.STONE)), True, (0,0,0))
         self.display.blit(self.wood_score, (100, 100))
