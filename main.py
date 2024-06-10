@@ -22,8 +22,9 @@ class Game:
         self.gameStateManager = GameStateManager('start')
         self.open_world = Open_world(self.screen, self.gameStateManager)
         self.start = Start(self.screen, self.gameStateManager)
+        self.character_selection = Character_selection(self.screen, self.gameStateManager)
 
-        self.states = {'start':self.start, 'open_world':self.open_world}
+        self.states = {'start':self.start, 'open_world':self.open_world, 'character_selection':self.character_selection}
     def run(self):
         while True:
             for event in pygame.event.get():
@@ -94,7 +95,7 @@ class Open_world:
         self.display = display
         self.gameStateManager = gameStateManager
         self.player = Player(self.display, 0, 0, "graphics/player1_down_idle.png", 5)
-        first_tree = Destructable(self.display, 0, 0, "graphics/tree.png", 5)
+        first_tree = Destructable(self.display, 0, 0, "graphics/tree2.png", 5)
         self.treeList = []
         self.treeList.append(first_tree)
         print(self.treeList)
@@ -106,7 +107,7 @@ class Open_world:
                 while hitbox.collidepoint(new_tree_x,new_tree_y):
                     new_tree_x = random.randint(0,self.display.get_width())
                     new_tree_y = random.randint(0,self.display.get_height())
-            new_tree = Destructable(self.display, new_tree_x, new_tree_y, "graphics/tree.png", 5)
+            new_tree = Destructable(self.display, new_tree_x, new_tree_y, "graphics/tree2.png", 5)
             self.treeList.append(new_tree)
 
         print(self.treeList)
@@ -138,13 +139,31 @@ class Open_world:
             self.player.y += self.player.speed
 
 
-#Start Screen/character chooser
-class Start:
+class Character_selection:
     def __init__(self,display,gameStateManager):
         self.display = display
         self.gameStateManager = gameStateManager
+
+
+#Start Screen/character chooser
+class Start:
+    def __init__(self, x , y, display, gameStateManager):
+        self.x = x
+        self.y = y
+        self.display = display
+        self.gameStateManager = gameStateManager
+
     def run(self):
         self.display.fill('red')
+        self.character_button = pygame.image.load('graphics/characters_up.png')
+        self.character_button_down = pygame.image.load('graphics/characters_down.png')
+        current_image = self.character_button
+        current_image = pygame.transform.scale(current_image, (self.character_button.get_width()*10,self.character_button.get_height()*8))
+        self.hitbox = pygame.Rect(self.x, self.y, self.character_button.get_width(), self.character_button.get_height())
+        if self.hitbox.collidepoint(pygame.mouse.get_pos()) and pygame.mouse.get_pressed()[0]:
+            current_image = self.character_button_down
+        self.display.blit(current_image, (SCREEN_WIDTH / 2 - self.character_button.get_width() / 2, SCREEN_HEIGHT / 1.5))
+
 
 #Game state manager for scenes
 class GameStateManager:
