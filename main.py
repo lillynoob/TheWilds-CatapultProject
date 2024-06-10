@@ -141,7 +141,8 @@ class Open_world:
 
         global font
         font = pygame.font.SysFont("helveticams", 28)
-        self.wood_score = font.render("Wood: " + str(game.WOOD) + " Stone: " + str(game.STONE), True, (0,0,0))
+
+        self.wood_score = font.render("Wood: " + str(0) + " Stone: " + str(0), True, (0,0,0))
 
 
 
@@ -164,11 +165,12 @@ class Open_world:
 
 
 
+
         for rock in self.rockList:
             if rock.hitbox.collidepoint(pygame.mouse.get_pos()) and pygame.mouse.get_pressed()[0]:
                 self.rockList.remove(rock)
 
-        self.wood_score = font.render("Wood: " + str(game.WOOD) + " Stone: " + str(game.STONE), True, (0,0,0))
+        self.wood_score = font.render("Wood: " + str(game.WOOD) + " Stone: " + str(0), True, (0,0,0))
         self.display.blit(self.wood_score, (100, 100))
 
         pressedKeys = pygame.key.get_pressed()
