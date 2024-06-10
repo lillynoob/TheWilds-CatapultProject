@@ -12,6 +12,10 @@ FPS = 60
 #special variables for sizing
 sprite_multiplier = 4
 
+#Material variables
+global_wood = 0
+global_stone = 0
+
 #Loading/building Game
 class Game:
     def __init__(self):
@@ -39,7 +43,6 @@ class Game:
             pygame.display.update()
             self.clock.tick(FPS)
 
-
 # Object class, works as a parent for every object in the game
 class Object:
     def __init__(self, screen, x, y, name):
@@ -57,9 +60,22 @@ class Object:
 
 #Object subclasses, as in Player, Destructable, Enemy
 class Player(Object):
-    def __init__(self, screen, x, y, sprite_filename, speed):
-        self.sprite = pygame.image.load(sprite_filename)
+    def __init__(self, screen, x, y, speed):
+        self.filenames = ["graphics/player1_down_idle.png", "graphics/player1_up_idle.png", "graphics/player1_side_idle.png"]
+        self.sprite = pygame.image.load(self.filenames[0])
         self.sprite = pygame.transform.scale(self.sprite, (self.sprite.get_width()*sprite_multiplier,self.sprite.get_height()*sprite_multiplier))
+
+        self.down = self.sprite
+        self.up = pygame.image.load(self.filenames[1])
+        self.up = pygame.transform.scale(self.up, (self.up.get_width() * sprite_multiplier, self.up.get_height() * sprite_multiplier))
+
+        self.left = pygame.image.load(self.filenames[2])
+        self.left = pygame.transform.scale(self.left, (self.left.get_width() * sprite_multiplier, self.left.get_height() * sprite_multiplier))
+
+        self.right = pygame.image.load(self.filenames[2])
+        self.right = pygame.transform.scale(self.right, (self.right.get_width() * sprite_multiplier, self.right.get_height() * sprite_multiplier))
+        self.right = pygame.transform.flip(self.right, True, False)
+
         self.display = screen
         self.x = x
         self.y = y
@@ -93,10 +109,11 @@ class Open_world:
         self.font1 = pygame.font.SysFont("comicsansms", 28)
         self.display = display
         self.gameStateManager = gameStateManager
-        self.player = Player(self.display, 0, 0, "graphics/player1_down_idle.png", 5)
+        self.player = Player(self.display, 0, 0, 5)
         first_tree = Destructable(self.display, 0, 0, "graphics/tree.png", 5)
         self.treeList = []
         self.treeList.append(first_tree)
+
         print(self.treeList)
         new_tree_x = random.randint(0, self.display.get_width())
         new_tree_y = random.randint(0, self.display.get_height())
@@ -109,34 +126,38 @@ class Open_world:
             new_tree = Destructable(self.display, new_tree_x, new_tree_y, "graphics/tree.png", 5)
             self.treeList.append(new_tree)
 
-        print(self.treeList)
+        font = pygame.font.SysFont("helveticams", 28)
+
+        self.wood_score = font.render("Wood: " + str(global_wood), True, (0,0,0))
 
 
 
     def run(self):
         self.display.fill((92, 182, 138))
         self.player.draw()
-
         for tree in self.treeList:
             tree.draw()
+
+        for tree in self.treeList:
             if tree.hitbox.collidepoint(pygame.mouse.get_pos()) and pygame.mouse.get_pressed()[0]:
                 self.treeList.remove(tree)
 
 
-
-
-
+        self.display.blit(self.wood_score, (100, 100))
 
         pressedKeys = pygame.key.get_pressed()
         if pressedKeys[pygame.K_RIGHT]:
             self.player.x += self.player.speed
+            self.player.sprite = self.player.right
         if pressedKeys[pygame.K_LEFT]:
             self.player.x -= self.player.speed
+            self.player.sprite = self.player.left
         if pressedKeys[pygame.K_UP]:
             self.player.y -= self.player.speed
+            self.player.sprite = self.player.up
         if pressedKeys[pygame.K_DOWN]:
             self.player.y += self.player.speed
-
+            self.player.sprite = self.player.down
 
 #Start Screen/character chooser
 class Start:
