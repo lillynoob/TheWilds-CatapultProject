@@ -129,7 +129,7 @@ class Open_world:
         font = pygame.font.SysFont("helveticams", 28)
 
         self.wood_score = font.render("Wood: " + str(global_wood), True, (0,0,0))
-
+        #this is so I can commit again ignore, why can't I just do it again i hate this
 
 
     def run(self):
