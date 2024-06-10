@@ -210,17 +210,19 @@ class Start:
     def __init__(self, screen,gameStateManager):
         self.display = screen
         self.gameStateManager = gameStateManager
-        self.play_button = pygame.image.load('graphics/play_button.png')
-        self.play_button_down = pygame.image.load('graphics/play_button_down.png')
+        self.play_button = pygame.image.load('graphics/button.png')
+        self.play_button_down = pygame.image.load('graphics/buttonhover.png')
+        self.bg = pygame.image.load("graphics/titlebg.png")
+        self.bg = pygame.transform.scale(self.bg, (self.bg.get_width()*sprite_multiplier,self.bg.get_height()*sprite_multiplier))
 
     def run(self):
-        self.display.fill('red')
+        self.display.blit(self.bg,(0,0))
         current_image = self.play_button
-        current_image = pygame.transform.scale(current_image, (self.play_button.get_width() * 15, self.play_button.get_height() * 10))
-        button_rect = pygame.Rect(SCREEN_WIDTH/2 - current_image.get_width()/2, SCREEN_HEIGHT/2 - current_image.get_height()/2, current_image.get_width(), current_image.get_height())
+        current_image = pygame.transform.scale(current_image, (self.play_button.get_width() * sprite_multiplier, self.play_button.get_height() * sprite_multiplier))
+        button_rect = pygame.Rect(84, SCREEN_HEIGHT/2 - current_image.get_height()/2, current_image.get_width(), current_image.get_height())
         if pygame.mouse.get_pressed()[0] and button_rect.collidepoint(pygame.mouse.get_pos()):
             self.gameStateManager.set_state('open_world')
-        self.display.blit(current_image, (SCREEN_WIDTH/2 - current_image.get_width()/2, SCREEN_HEIGHT/2 - current_image.get_height()/2))
+        self.display.blit(current_image, (84, SCREEN_HEIGHT/2 - current_image.get_height()/2))
 
 #Game state manager for scenes
 class GameStateManager:
