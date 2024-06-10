@@ -79,6 +79,22 @@ class Player(Object):
         self.x = x
         self.y = y
         self.speed = speed
+
+    def checkmove(self):
+        pressedKeys = pygame.key.get_pressed()
+        if pressedKeys[pygame.K_RIGHT] or pressedKeys[pygame.K_d]:
+            self.x += self.speed
+            self.sprite = self.right
+        if pressedKeys[pygame.K_LEFT] or pressedKeys[pygame.K_a]:
+            self.x -= self.speed
+            self.sprite = self.left
+        if pressedKeys[pygame.K_UP] or pressedKeys[pygame.K_w]:
+            self.y -= self.speed
+            self.sprite = self.up
+        if pressedKeys[pygame.K_DOWN] or pressedKeys[pygame.K_s]:
+            self.y += self.speed
+            self.sprite = self.down
+
 class Destructable(Object):
     def __init__(self, screen, x, y, sprite_filename, break_time):
         self.display = screen
@@ -161,19 +177,7 @@ class Open_world:
         self.wood_score = font.render(("Wood: " + str(game.WOOD) + " Stone: " + str(game.STONE)), True, (0,0,0))
         self.display.blit(self.wood_score, (100, 100))
 
-        pressedKeys = pygame.key.get_pressed()
-        if pressedKeys[pygame.K_RIGHT] or pressedKeys[pygame.K_d]:
-            self.player.x += self.player.speed
-            self.player.sprite = self.player.right
-        if pressedKeys[pygame.K_LEFT] or pressedKeys[pygame.K_a]:
-            self.player.x -= self.player.speed
-            self.player.sprite = self.player.left
-        if pressedKeys[pygame.K_UP] or pressedKeys[pygame.K_w]:
-            self.player.y -= self.player.speed
-            self.player.sprite = self.player.up
-        if pressedKeys[pygame.K_DOWN] or pressedKeys[pygame.K_s]:
-            self.player.y += self.player.speed
-            self.player.sprite = self.player.down
+        self.player.checkmove()
 
 #Village gameplay, building haus
 class Village:
@@ -199,19 +203,7 @@ class Village:
         self.wood_score = font.render(("Wood: " + str(game.WOOD) + " Stone: " + str(game.STONE)), True, (0,0,0))
         self.display.blit(self.wood_score, (100, 100))
 
-        pressedKeys = pygame.key.get_pressed()
-        if pressedKeys[pygame.K_RIGHT] or pressedKeys[pygame.K_d]:
-            self.player.x += self.player.speed
-            self.player.sprite = self.player.right
-        if pressedKeys[pygame.K_LEFT] or pressedKeys[pygame.K_a]:
-            self.player.x -= self.player.speed
-            self.player.sprite = self.player.left
-        if pressedKeys[pygame.K_UP] or pressedKeys[pygame.K_w]:
-            self.player.y -= self.player.speed
-            self.player.sprite = self.player.up
-        if pressedKeys[pygame.K_DOWN] or pressedKeys[pygame.K_s]:
-            self.player.y += self.player.speed
-            self.player.sprite = self.player.down
+        self.player.checkmove()
 
 #Start Screen/character chooser
 class Start:
@@ -227,7 +219,7 @@ class Start:
         current_image = pygame.transform.scale(current_image, (self.play_button.get_width() * 15, self.play_button.get_height() * 10))
         button_rect = pygame.Rect(SCREEN_WIDTH/2 - current_image.get_width()/2, SCREEN_HEIGHT/2 - current_image.get_height()/2, current_image.get_width(), current_image.get_height())
         if pygame.mouse.get_pressed()[0] and button_rect.collidepoint(pygame.mouse.get_pos()):
-            self.gameStateManager.set_state('village')
+            self.gameStateManager.set_state('open_world')
         self.display.blit(current_image, (SCREEN_WIDTH/2 - current_image.get_width()/2, SCREEN_HEIGHT/2 - current_image.get_height()/2))
 
 #Game state manager for scenes
