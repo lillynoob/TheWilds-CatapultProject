@@ -29,8 +29,9 @@ class Game:
         self.gameStateManager = GameStateManager('start')
         self.open_world = Open_world(self.screen, self.gameStateManager)
         self.start = Start(self.screen, self.gameStateManager)
+        self.village = Village(self.screen, self.gameStateManager)
 
-        self.states = {'start':self.start, 'open_world':self.open_world}
+        self.states = {'start':self.start, 'open_world':self.open_world, 'village':self.village}
     def run(self):
         while True:
             for event in pygame.event.get():
@@ -38,8 +39,8 @@ class Game:
                     pygame.quit()
                     sys.exit()
             pressed_keys = pygame.key.get_pressed()
-            if pressed_keys[pygame.K_t]:
-                self.gameStateManager.set_state('open_world')
+            if pressed_keys[pygame.K_z]:
+                self.gameStateManager.set_state('village')
 
             self.states[self.gameStateManager.get_state()].run()
 
@@ -78,9 +79,6 @@ class Player(Object):
         self.x = x
         self.y = y
         self.speed = speed
-
-
-
 class Destructable(Object):
     def __init__(self, screen, x, y, sprite_filename, break_time):
         self.display = screen
@@ -91,8 +89,7 @@ class Destructable(Object):
         self.break_time = break_time
         self.player_stop = False
         self.hitbox = pygame.Rect(self.x,self.y,self.sprite.get_width(),self.sprite.get_height())
-    def Hitbox_object(self):
-        self.hitbox_object = self.sprite.get_rect()
+
 
 
 #Open world gameplay, breaking wood and stone
@@ -101,7 +98,7 @@ class Open_world:
         self.font1 = pygame.font.SysFont("comicsansms", 28)
         self.display = display
         self.gameStateManager = gameStateManager
-        self.player = Player(self.display, 0, 0, 10)
+        self.player = Player(self.display, self.display.get_width()/2, self.display.get_height()/2, 10)
         first_rock = Destructable(self.display, random.randint(0, self.display.get_width()), random.randint(0,self.display.get_height()), "graphics/rock.png", 5)
         first_tree = Destructable(self.display, random.randint(0, self.display.get_width()), random.randint(0,self.display.get_height()), "graphics/tree.png", 2)
         self.treeList = []
@@ -230,7 +227,7 @@ class Start:
         current_image = pygame.transform.scale(current_image, (self.play_button.get_width() * 15, self.play_button.get_height() * 10))
         button_rect = pygame.Rect(SCREEN_WIDTH/2 - current_image.get_width()/2, SCREEN_HEIGHT/2 - current_image.get_height()/2, current_image.get_width(), current_image.get_height())
         if pygame.mouse.get_pressed()[0] and button_rect.collidepoint(pygame.mouse.get_pos()):
-            self.gameStateManager.set_state('open_world')
+            self.gameStateManager.set_state('village')
         self.display.blit(current_image, (SCREEN_WIDTH/2 - current_image.get_width()/2, SCREEN_HEIGHT/2 - current_image.get_height()/2))
 
 #Game state manager for scenes
