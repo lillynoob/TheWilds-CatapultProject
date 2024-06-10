@@ -7,7 +7,7 @@ import random
 #Game Window
 SCREEN_HEIGHT = 650
 SCREEN_WIDTH = 1250
-FPS = 60
+FPS = 30
 
 #special variables for sizing
 sprite_multiplier = 4
@@ -103,13 +103,13 @@ class Destructable(Object):
         self.hitbox_object = self.sprite.get_rect()
 
 
-#Open world gameplay
+#Open world gameplay, breaking wood and stone
 class Open_world:
     def __init__(self, display, gameStateManager):
         self.font1 = pygame.font.SysFont("comicsansms", 28)
         self.display = display
         self.gameStateManager = gameStateManager
-        self.player = Player(self.display, 0, 0, 5)
+        self.player = Player(self.display, 0, 0, 10)
         first_rock = Destructable(self.display, random.randint(0,self.display.get_width()), random.randint(0,self.display.get_height()), "graphics/rock.png", 5)
         first_tree = Destructable(self.display, random.randint(0,self.display.get_width()), random.randint(0,self.display.get_height()), "graphics/tree.png", 2)
         self.treeList = []
@@ -119,7 +119,7 @@ class Open_world:
 
         new_tree_x = random.randint(0, self.display.get_width())
         new_tree_y = random.randint(0, self.display.get_height())
-        for i in range(random.randint(8, 16)):
+        for i in range(random.randint(4, 8)):
             for trees in self.treeList:
                 hitbox = pygame.Rect(trees.x, trees.y, trees.sprite.get_width(), trees.sprite.get_height())
                 while hitbox.collidepoint(new_tree_x, new_tree_y):
@@ -128,62 +128,115 @@ class Open_world:
             new_tree = Destructable(self.display, new_tree_x, new_tree_y, "graphics/tree.png", 5)
             self.treeList.append(new_tree)
 
+
         new_rock_x = random.randint(0, self.display.get_width())
         new_rock_y = random.randint(0, self.display.get_height())
-        for i in range(random.randint(4, 8)):
+        for i in range(random.randint(2, 6)):
             for rocks in self.rockList:
                 hitbox = pygame.Rect(rocks.x, rocks.y, rocks.sprite.get_width(), rocks.sprite.get_height())
                 while hitbox.collidepoint(new_rock_x, new_rock_y):
                     new_rock_x = random.randint(0, self.display.get_width())
                     new_rock_y = random.randint(0, self.display.get_height())
             new_rock = Destructable(self.display, new_rock_x, new_rock_y, "graphics/rock.png", 5)
-            self.treeList.append(new_rock)
+            self.rockList.append(new_rock)
 
         global font
         font = pygame.font.SysFont("helveticams", 28)
 
         self.wood_score = font.render("Wood: " + str(0) + " Stone: " + str(0), True, (0,0,0))
-
+        self.bg = pygame.image.load("graphics/forestbg.png")
+        self.bg = pygame.transform.scale(self.bg, ((self.bg.get_width() * sprite_multiplier), (self.bg.get_height() * sprite_multiplier)))
 
 
     def run(self):
         self.display.fill((92, 182, 138))
+        self.display.blit(self.bg, (0, 0))
+
         self.player.draw()
 
         for rock in self.rockList:
             rock.draw()
-
-
         for tree in self.treeList:
             tree.draw()
 
+        if pygame.mouse.get_pressed()[0]:
+            for tree in self.treeList:
+                if tree.hitbox.collidepoint(pygame.mouse.get_pos()):
+                    self.treeList.remove(tree)
+                    game.WOOD += 1
+            for rock in self.rockList:
+                if rock.hitbox.collidepoint(pygame.mouse.get_pos()):
+                    self.rockList.remove(rock)
+                    game.STONE += 1
 
-        for tree in self.treeList:
-            if tree.hitbox.collidepoint(pygame.mouse.get_pos()) and pygame.mouse.get_pressed()[0]:
-                self.treeList.remove(tree)
-                game.WOOD += 1
-
-
-
-
-        for rock in self.rockList:
-            if rock.hitbox.collidepoint(pygame.mouse.get_pos()) and pygame.mouse.get_pressed()[0]:
-                self.rockList.remove(rock)
-
-        self.wood_score = font.render("Wood: " + str(game.WOOD) + " Stone: " + str(0), True, (0,0,0))
+        self.wood_score = font.render(("Wood: " + str(game.WOOD) + " Stone: " + str(game.STONE)), True, (0,0,0))
         self.display.blit(self.wood_score, (100, 100))
 
         pressedKeys = pygame.key.get_pressed()
-        if pressedKeys[pygame.K_RIGHT]:
+        if pressedKeys[pygame.K_RIGHT] or pressedKeys[pygame.K_d]:
             self.player.x += self.player.speed
             self.player.sprite = self.player.right
-        if pressedKeys[pygame.K_LEFT]:
+        if pressedKeys[pygame.K_LEFT] or pressedKeys[pygame.K_a]:
             self.player.x -= self.player.speed
             self.player.sprite = self.player.left
-        if pressedKeys[pygame.K_UP]:
+        if pressedKeys[pygame.K_UP] or pressedKeys[pygame.K_w]:
             self.player.y -= self.player.speed
             self.player.sprite = self.player.up
-        if pressedKeys[pygame.K_DOWN]:
+        if pressedKeys[pygame.K_DOWN] or pressedKeys[pygame.K_s]:
+            self.player.y += self.player.speed
+            self.player.sprite = self.player.down
+
+#Village gameplay, building haus
+class Village:
+    def __init__(self, display, gameStateManager):
+        self.font1 = pygame.font.SysFont("comicsansms", 28)
+        self.display = display
+        self.gameStateManager = gameStateManager
+        self.player = Player(self.display, 0, 0, 10)
+
+        global font
+        font = pygame.font.SysFont("helveticams", 28)
+
+        self.wood_score = font.render("Wood: " + str(0) + " Stone: " + str(0), True, (0,0,0))
+        self.bg = pygame.image.load("graphics/villagebg.png")
+        self.bg = pygame.transform.scale(self.bg, ((self.bg.get_width() * sprite_multiplier), (self.bg.get_height() * sprite_multiplier)))
+
+
+    def run(self):
+        self.display.fill((92, 182, 138))
+        self.display.blit(self.bg, (0, 0))
+
+        self.player.draw()
+
+        for rock in self.rockList:
+            rock.draw()
+        for tree in self.treeList:
+            tree.draw()
+
+        if pygame.mouse.get_pressed()[0]:
+            for tree in self.treeList:
+                if tree.hitbox.collidepoint(pygame.mouse.get_pos()):
+                    self.treeList.remove(tree)
+                    game.WOOD += 1
+            for rock in self.rockList:
+                if rock.hitbox.collidepoint(pygame.mouse.get_pos()):
+                    self.rockList.remove(rock)
+                    game.STONE += 1
+
+        self.wood_score = font.render(("Wood: " + str(game.WOOD) + " Stone: " + str(game.STONE)), True, (0,0,0))
+        self.display.blit(self.wood_score, (100, 100))
+
+        pressedKeys = pygame.key.get_pressed()
+        if pressedKeys[pygame.K_RIGHT] or pressedKeys[pygame.K_d]:
+            self.player.x += self.player.speed
+            self.player.sprite = self.player.right
+        if pressedKeys[pygame.K_LEFT] or pressedKeys[pygame.K_a]:
+            self.player.x -= self.player.speed
+            self.player.sprite = self.player.left
+        if pressedKeys[pygame.K_UP] or pressedKeys[pygame.K_w]:
+            self.player.y -= self.player.speed
+            self.player.sprite = self.player.up
+        if pressedKeys[pygame.K_DOWN] or pressedKeys[pygame.K_s]:
             self.player.y += self.player.speed
             self.player.sprite = self.player.down
 
