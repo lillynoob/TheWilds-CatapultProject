@@ -79,6 +79,31 @@ class Player(Object):
         self.x = x
         self.y = y
         self.speed = speed
+
+    def checkmove(self):
+        pressedKeys = pygame.key.get_pressed()
+        if pressedKeys[pygame.K_RIGHT] or pressedKeys[pygame.K_d]:
+            self.x += self.speed
+            self.sprite = self.right
+        if pressedKeys[pygame.K_LEFT] or pressedKeys[pygame.K_a]:
+            self.x -= self.speed
+            self.sprite = self.left
+        if pressedKeys[pygame.K_UP] or pressedKeys[pygame.K_w]:
+            self.y -= self.speed
+            self.sprite = self.up
+        if pressedKeys[pygame.K_DOWN] or pressedKeys[pygame.K_s]:
+            self.y += self.speed
+            self.sprite = self.down
+
+        if self.x <= 0:
+            self.x = 0
+        elif self.x >= SCREEN_WIDTH - self.sprite.get_width():
+            self.x = SCREEN_WIDTH - self.sprite.get_width()
+        if self.y <= 0:
+            self.y = 0
+        elif self.y >= SCREEN_HEIGHT - self.sprite.get_height():
+            self.y = SCREEN_HEIGHT - self.sprite.get_height()
+
 class Destructable(Object):
     def __init__(self, screen, x, y, sprite_filename, break_time):
         self.display = screen
@@ -99,7 +124,7 @@ class Open_world:
         self.display = display
         self.gameStateManager = gameStateManager
         self.player = Player(self.display, self.display.get_width()/2, self.display.get_height()/2, 10)
-        first_rock = Destructable(self.display, random.randint(0, self.display.get_width()), random.randint(0,self.display.get_height()), "graphics/rock.png", 5)
+        first_rock = Destructable(self.display, random.randint(136, self.display.get_width()-136), random.randint(108,self.display.get_height()-108), "graphics/rock.png", 5)
         first_tree = Destructable(self.display, random.randint(0, self.display.get_width()), random.randint(0,self.display.get_height()), "graphics/tree.png", 2)
         self.treeList = []
         self.treeList.append(first_tree)
@@ -112,20 +137,21 @@ class Open_world:
             for trees in self.treeList:
                 hitbox = pygame.Rect(trees.x, trees.y, trees.sprite.get_width(), trees.sprite.get_height())
                 while hitbox.collidepoint(new_tree_x, new_tree_y):
-                    new_tree_x = random.randint(0, self.display.get_width())
-                    new_tree_y = random.randint(0, self.display.get_height())
+                    new_tree_x = random.randint(trees.sprite.get_width(), self.display.get_width()-trees.sprite.get_width())
+                    new_tree_y = random.randint(trees.sprite.get_height(), self.display.get_height()-trees.sprite.get_height())
             new_tree = Destructable(self.display, new_tree_x, new_tree_y, "graphics/tree.png", 5)
             self.treeList.append(new_tree)
 
 
         new_rock_x = random.randint(0, self.display.get_width())
         new_rock_y = random.randint(0, self.display.get_height())
-        for i in range(random.randint(2, 6)):
+        for i in range(random.randint(2, 4)):
             for rocks in self.rockList:
+                print(rocks)
                 hitbox = pygame.Rect(rocks.x, rocks.y, rocks.sprite.get_width(), rocks.sprite.get_height())
                 while hitbox.collidepoint(new_rock_x, new_rock_y):
-                    new_rock_x = random.randint(0, self.display.get_width())
-                    new_rock_y = random.randint(0, self.display.get_height())
+                    new_rock_x = random.randint(rocks.sprite.get_width(), self.display.get_width()-rocks.sprite.get_width())
+                    new_rock_y = random.randint(rocks.sprite.get_width(), self.display.get_height()-rocks.sprite.get_width())
             new_rock = Destructable(self.display, new_rock_x, new_rock_y, "graphics/rock.png", 5)
             self.rockList.append(new_rock)
 
@@ -161,19 +187,7 @@ class Open_world:
         self.wood_score = font.render(("Wood: " + str(game.WOOD) + " Stone: " + str(game.STONE)), True, (0,0,0))
         self.display.blit(self.wood_score, (100, 100))
 
-        pressedKeys = pygame.key.get_pressed()
-        if pressedKeys[pygame.K_RIGHT] or pressedKeys[pygame.K_d]:
-            self.player.x += self.player.speed
-            self.player.sprite = self.player.right
-        if pressedKeys[pygame.K_LEFT] or pressedKeys[pygame.K_a]:
-            self.player.x -= self.player.speed
-            self.player.sprite = self.player.left
-        if pressedKeys[pygame.K_UP] or pressedKeys[pygame.K_w]:
-            self.player.y -= self.player.speed
-            self.player.sprite = self.player.up
-        if pressedKeys[pygame.K_DOWN] or pressedKeys[pygame.K_s]:
-            self.player.y += self.player.speed
-            self.player.sprite = self.player.down
+        self.player.checkmove()
 
 #Village gameplay, building haus
 class Village:
@@ -199,36 +213,26 @@ class Village:
         self.wood_score = font.render(("Wood: " + str(game.WOOD) + " Stone: " + str(game.STONE)), True, (0,0,0))
         self.display.blit(self.wood_score, (100, 100))
 
-        pressedKeys = pygame.key.get_pressed()
-        if pressedKeys[pygame.K_RIGHT] or pressedKeys[pygame.K_d]:
-            self.player.x += self.player.speed
-            self.player.sprite = self.player.right
-        if pressedKeys[pygame.K_LEFT] or pressedKeys[pygame.K_a]:
-            self.player.x -= self.player.speed
-            self.player.sprite = self.player.left
-        if pressedKeys[pygame.K_UP] or pressedKeys[pygame.K_w]:
-            self.player.y -= self.player.speed
-            self.player.sprite = self.player.up
-        if pressedKeys[pygame.K_DOWN] or pressedKeys[pygame.K_s]:
-            self.player.y += self.player.speed
-            self.player.sprite = self.player.down
+        self.player.checkmove()
 
 #Start Screen/character chooser
 class Start:
     def __init__(self, screen,gameStateManager):
         self.display = screen
         self.gameStateManager = gameStateManager
-        self.play_button = pygame.image.load('graphics/play_button.png')
-        self.play_button_down = pygame.image.load('graphics/play_button_down.png')
+        self.play_button = pygame.image.load('graphics/button.png')
+        self.play_button_down = pygame.image.load('graphics/buttonhover.png')
+        self.bg = pygame.image.load("graphics/titlebg.png")
+        self.bg = pygame.transform.scale(self.bg, (self.bg.get_width()*sprite_multiplier,self.bg.get_height()*sprite_multiplier))
 
     def run(self):
-        self.display.fill('red')
+        self.display.blit(self.bg,(0,0))
         current_image = self.play_button
-        current_image = pygame.transform.scale(current_image, (self.play_button.get_width() * 15, self.play_button.get_height() * 10))
-        button_rect = pygame.Rect(SCREEN_WIDTH/2 - current_image.get_width()/2, SCREEN_HEIGHT/2 - current_image.get_height()/2, current_image.get_width(), current_image.get_height())
+        current_image = pygame.transform.scale(current_image, (self.play_button.get_width() * sprite_multiplier, self.play_button.get_height() * sprite_multiplier))
+        button_rect = pygame.Rect(84, SCREEN_HEIGHT/2 - current_image.get_height()/2, current_image.get_width(), current_image.get_height())
         if pygame.mouse.get_pressed()[0] and button_rect.collidepoint(pygame.mouse.get_pos()):
-            self.gameStateManager.set_state('village')
-        self.display.blit(current_image, (SCREEN_WIDTH/2 - current_image.get_width()/2, SCREEN_HEIGHT/2 - current_image.get_height()/2))
+            self.gameStateManager.set_state('open_world')
+        self.display.blit(current_image, (84, SCREEN_HEIGHT/2 - current_image.get_height()/2))
 
 #Game state manager for scenes
 class GameStateManager:
