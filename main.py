@@ -158,7 +158,8 @@ class Open_world:
         global font
         font = pygame.font.SysFont("helveticams", 28)
 
-        self.wood_score = font.render("Wood: " + str(0) + " Stone: " + str(0), True, (0,0,0))
+        self.item_display = pygame.image.load('graphics/item_icon.png')
+        self.item_display = pygame.transform.scale(self.item_display, (self.item_display.get_width()*2, self.item_display.get_height()*2))
         self.bg = pygame.image.load("graphics/forestbg.png")
         self.bg = pygame.transform.scale(self.bg, ((self.bg.get_width() * sprite_multiplier), (self.bg.get_height() * sprite_multiplier)))
 
@@ -183,10 +184,11 @@ class Open_world:
                 if rock.hitbox.collidepoint(pygame.mouse.get_pos()):
                     self.rockList.remove(rock)
                     game.STONE += 1
-
-        self.wood_score = font.render(("Wood: " + str(game.WOOD) + " Stone: " + str(game.STONE)), True, (0,0,0))
-        self.display.blit(self.wood_score, (100, 100))
-
+        self.display.blit(self.item_display, (20,20))
+        self.stone_score = font.render(str(game.STONE), True, (255,255,255))
+        self.wood_score = font.render(str(game.WOOD), True, (255,255,255))
+        self.display.blit(self.wood_score, (85, 40))
+        self.display.blit(self.stone_score, (190, 40))
         self.player.checkmove()
 
 #Village gameplay, building haus
