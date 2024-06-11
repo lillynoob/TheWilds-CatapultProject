@@ -95,6 +95,15 @@ class Player(Object):
             self.y += self.speed
             self.sprite = self.down
 
+        if self.x <= 0:
+            self.x = 0
+        elif self.x >= SCREEN_WIDTH - self.sprite.get_width():
+            self.x = SCREEN_WIDTH - self.sprite.get_width()
+        if self.y <= 0:
+            self.y = 0
+        elif self.y >= SCREEN_HEIGHT - self.sprite.get_height():
+            self.y = SCREEN_HEIGHT - self.sprite.get_height()
+
 class Destructable(Object):
     def __init__(self, screen, x, y, sprite_filename, break_time):
         self.display = screen
