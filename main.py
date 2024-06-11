@@ -8,7 +8,6 @@ import random
 SCREEN_HEIGHT = 650
 SCREEN_WIDTH = 1250
 FPS = 30
-
 # special variables for sizing
 sprite_multiplier = 4
 
@@ -25,7 +24,7 @@ class Game:
         # Material variables
         self.WOOD = 7
         self.STONE = 7
-
+        self.DIRECTION = 0
         self.houseList = []
 
         self.gameStateManager = GameStateManager('start')
@@ -65,6 +64,7 @@ class Player(Object):
         self.sprite = pygame.image.load(self.filenames[0])
         self.sprite = pygame.transform.scale(self.sprite, (self.sprite.get_width()*sprite_multiplier,self.sprite.get_height()*sprite_multiplier))
 
+        self.gameStateManager = GameStateManager
         self.down = self.sprite
         self.up = pygame.image.load(self.filenames[1])
         self.up = pygame.transform.scale(self.up, (self.up.get_width() * sprite_multiplier, self.up.get_height() * sprite_multiplier))
@@ -80,7 +80,6 @@ class Player(Object):
         self.x = x
         self.y = y
         self.speed = speed
-
     def checkmove(self):
         pressedKeys = pygame.key.get_pressed()
         if pressedKeys[pygame.K_RIGHT] or pressedKeys[pygame.K_d]:
@@ -97,13 +96,44 @@ class Player(Object):
             self.sprite = self.down
 
         if self.x <= 0:
-            self.x = 0
+            self.x=0
+        elif self.y <= 0:
+            self.y=0
         elif self.x >= SCREEN_WIDTH - self.sprite.get_width():
             self.x = SCREEN_WIDTH - self.sprite.get_width()
-        if self.y <= 0:
-            self.y = 0
         elif self.y >= SCREEN_HEIGHT - self.sprite.get_height():
             self.y = SCREEN_HEIGHT - self.sprite.get_height()
+
+        if (game.gameStateManager.currentState) == "village":
+            if self.x <= 0:
+                game.DIRECTION = 1
+                print(game.DIRECTION)
+                game.gameStateManager.set_state('open_world')
+            if self.x >= SCREEN_WIDTH - self.sprite.get_width():
+                game.DIRECTION = 2
+                print(game.DIRECTION)
+                game.gameStateManager.set_state('open_world')
+            if self.y <= 0:
+                game.DIRECTION = 3
+                game.gameStateManager.set_state('open_world')
+            if self.y >= SCREEN_HEIGHT - self.sprite.get_height():
+                game.DIRECTION = 4
+                print(game.DIRECTION)
+                game.gameStateManager.set_state('open_world')
+
+        if (game.gameStateManager.currentState) == "open_world":
+            if self.x <= 0 and game.DIRECTION == 2:
+                game.DIRECTION = 0
+                game.gameStateManager.set_state("village")
+            elif self.x >= SCREEN_WIDTH - self.sprite.get_width() and game.DIRECTION == 1:
+                game.DIRECTION = 0
+                game.gameStateManager.set_state("village")
+            if self.y <= 0 and game.DIRECTION == 4:
+                game.DIRECTION = 0
+                game.gameStateManager.set_state("village")
+            elif self.y >= SCREEN_HEIGHT - self.sprite.get_height() and game.DIRECTION == 3:
+                game.DIRECTION = 0
+                game.gameStateManager.set_state("village")
 
 class Destructable(Object):
     def __init__(self, screen, x, y, sprite_filename, break_time):
@@ -142,6 +172,7 @@ class BuildPlot(Object):
 #Open world gameplay, breaking wood and stone
 class Open_world:
     def __init__(self, display, gameStateManager):
+        DIRECTION = 0
         self.font1 = pygame.font.SysFont("comicsansms", 28)
         self.display = display
         self.gameStateManager = gameStateManager
@@ -216,7 +247,7 @@ class Open_world:
         self.display.blit(self.stone_score, (190, 40))
         self.player.checkmove()
 
-#Village gameplay, building haus
+#Village gameplay, building houses
 class Village:
     def __init__(self, display, gameStateManager):
         self.plotList = []
@@ -231,12 +262,14 @@ class Village:
         self.plotList.append(self.buildplot2)
         self.plotList.append(self.buildplot3)
         self.plotList.append(self.buildplot4)
-        self.player = Player(self.display, 0, 0, 10)
+        self.player = Player(self.display, self.display.get_width()/2, self.display.get_height()/2, 10)
 
         global font
         font = pygame.font.SysFont("helveticams", 28)
 
-        self.wood_score = font.render("Wood: " + str(0) + " Stone: " + str(0), True, (0,0,0))
+        self.item_display = pygame.image.load('graphics/item_icon.png')
+        self.item_display = pygame.transform.scale(self.item_display, (
+        self.item_display.get_width() * 2, self.item_display.get_height() * 2))
         self.bg = pygame.image.load("graphics/villagebg.png")
         self.bg = pygame.transform.scale(self.bg, ((self.bg.get_width() * sprite_multiplier), (self.bg.get_height() * sprite_multiplier)))
         self.click_protect = True
@@ -248,8 +281,12 @@ class Village:
             plot.draw()
         self.player.draw()
 
-        self.wood_score = font.render(("Wood: " + str(game.WOOD) + " Stone: " + str(game.STONE)), True, (0,0,0))
-        self.display.blit(self.wood_score, (100, 100))
+        self.display.blit(self.item_display, (20, 20))
+        self.stone_score = font.render(str(game.STONE), True, (255, 255, 255))
+        self.wood_score = font.render(str(game.WOOD), True, (255, 255, 255))
+        
+        self.display.blit(self.wood_score, (85, 40))
+        self.display.blit(self.stone_score, (195,40))
 
         if game.houseList.__sizeof__() != 0:
             for house in game.houseList:
@@ -267,10 +304,6 @@ class Village:
                     new_house = Buildable(self.display, plots.x, plots.y-76, "graphics/house_mid.png", 5, 4)
                     game.houseList.append(new_house)
                     print(game.houseList)
-
-
-
-
 
 
 
