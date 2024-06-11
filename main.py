@@ -115,7 +115,7 @@ class Open_world:
         self.display = display
         self.gameStateManager = gameStateManager
         self.player = Player(self.display, self.display.get_width()/2, self.display.get_height()/2, 10)
-        first_rock = Destructable(self.display, random.randint(0, self.display.get_width()), random.randint(0,self.display.get_height()), "graphics/rock.png", 5)
+        first_rock = Destructable(self.display, random.randint(136, self.display.get_width()-136), random.randint(108,self.display.get_height()-108), "graphics/rock.png", 5)
         first_tree = Destructable(self.display, random.randint(0, self.display.get_width()), random.randint(0,self.display.get_height()), "graphics/tree.png", 2)
         self.treeList = []
         self.treeList.append(first_tree)
@@ -128,20 +128,21 @@ class Open_world:
             for trees in self.treeList:
                 hitbox = pygame.Rect(trees.x, trees.y, trees.sprite.get_width(), trees.sprite.get_height())
                 while hitbox.collidepoint(new_tree_x, new_tree_y):
-                    new_tree_x = random.randint(0, self.display.get_width())
-                    new_tree_y = random.randint(0, self.display.get_height())
+                    new_tree_x = random.randint(trees.sprite.get_width(), self.display.get_width()-trees.sprite.get_width())
+                    new_tree_y = random.randint(trees.sprite.get_height(), self.display.get_height()-trees.sprite.get_height())
             new_tree = Destructable(self.display, new_tree_x, new_tree_y, "graphics/tree.png", 5)
             self.treeList.append(new_tree)
 
 
         new_rock_x = random.randint(0, self.display.get_width())
         new_rock_y = random.randint(0, self.display.get_height())
-        for i in range(random.randint(2, 6)):
+        for i in range(random.randint(2, 4)):
             for rocks in self.rockList:
+                print(rocks)
                 hitbox = pygame.Rect(rocks.x, rocks.y, rocks.sprite.get_width(), rocks.sprite.get_height())
                 while hitbox.collidepoint(new_rock_x, new_rock_y):
-                    new_rock_x = random.randint(0, self.display.get_width())
-                    new_rock_y = random.randint(0, self.display.get_height())
+                    new_rock_x = random.randint(rocks.sprite.get_width(), self.display.get_width()-rocks.sprite.get_width())
+                    new_rock_y = random.randint(rocks.sprite.get_width(), self.display.get_height()-rocks.sprite.get_width())
             new_rock = Destructable(self.display, new_rock_x, new_rock_y, "graphics/rock.png", 5)
             self.rockList.append(new_rock)
 
