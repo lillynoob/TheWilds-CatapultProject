@@ -17,14 +17,16 @@ sprite_multiplier = 4
 class Game:
     def __init__(self):
         pygame.init()
+        self.music = pygame.mixer.Sound("sfx/the wilds theme.wav")
+        self.buttonsfx = pygame.mixer.Sound("sfx/blipSelect.wav")
         self.screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
         self.clock = pygame.time.Clock()
 
         pygame.display.set_caption("The Wilds")
 
         # Material variables
-        self.WOOD = 7
-        self.STONE = 7
+        self.WOOD = 40
+        self.STONE = 40
 
         self.houseList = []
 
@@ -32,8 +34,9 @@ class Game:
         self.open_world = Open_world(self.screen, self.gameStateManager)
         self.start = Start(self.screen, self.gameStateManager)
         self.village = Village(self.screen, self.gameStateManager)
+        self.win = Win(self.screen,self.gameStateManager)
 
-        self.states = {'start':self.start, 'open_world':self.open_world, 'village':self.village}
+        self.states = {'start':self.start, 'open_world':self.open_world, 'village':self.village, 'end':self.win}
     def run(self):
         while True:
             for event in pygame.event.get():
@@ -126,7 +129,7 @@ class Buildable(Object):
         self.wood_cost = wood_cost
         self.stone_cost = stone_cost
     def draw(self):
-        self.display.blit(self.sprite,self.x,self.y)
+        self.display.blit(self.sprite,(self.x+self.sprite.get_width()/3,self.y-self.sprite.get_height()/3))
 
 class BuildPlot(Object):
     def __init__(self,screen,x,y):
@@ -159,8 +162,8 @@ class Open_world:
             for trees in self.treeList:
                 hitbox = pygame.Rect(trees.x, trees.y, trees.sprite.get_width(), trees.sprite.get_height())
                 while hitbox.collidepoint(new_tree_x, new_tree_y):
-                    new_tree_x = random.randint(trees.sprite.get_width(), self.display.get_width()-trees.sprite.get_width())
-                    new_tree_y = random.randint(trees.sprite.get_height(), self.display.get_height()-trees.sprite.get_height())
+                    new_tree_x = random.randint(trees.sprite.get_width(),self.display.get_width() - trees.sprite.get_width())
+                    new_tree_y = random.randint(trees.sprite.get_height(),self.display.get_height() - trees.sprite.get_height())
             new_tree = Destructable(self.display, new_tree_x, new_tree_y, "graphics/tree.png", 5)
             self.treeList.append(new_tree)
 
@@ -171,8 +174,8 @@ class Open_world:
             for rocks in self.rockList:
                 hitbox = pygame.Rect(rocks.x, rocks.y, rocks.sprite.get_width(), rocks.sprite.get_height())
                 while hitbox.collidepoint(new_rock_x, new_rock_y):
-                    new_rock_x = random.randint(rocks.sprite.get_width(), self.display.get_width()-rocks.sprite.get_width())
-                    new_rock_y = random.randint(rocks.sprite.get_width(), self.display.get_height()-rocks.sprite.get_width())
+                    new_rock_x = random.randint(rocks.sprite.get_width(),self.display.get_width() - rocks.sprite.get_width())
+                    new_rock_y = random.randint(rocks.sprite.get_height(),self.display.get_height() - rocks.sprite.get_height())
             new_rock = Destructable(self.display, new_rock_x, new_rock_y, "graphics/rock.png", 5)
             self.rockList.append(new_rock)
 
@@ -219,6 +222,8 @@ class Open_world:
 #Village gameplay, building haus
 class Village:
     def __init__(self, display, gameStateManager):
+        self.item_display = pygame.image.load('graphics/item_icon.png')
+        self.item_display = pygame.transform.scale(self.item_display, (self.item_display.get_width() * 2, self.item_display.get_height() * 2))
         self.plotList = []
         self.font1 = pygame.font.SysFont("comicsansms", 28)
         self.display = display
@@ -248,12 +253,18 @@ class Village:
             plot.draw()
         self.player.draw()
 
-        self.wood_score = font.render(("Wood: " + str(game.WOOD) + " Stone: " + str(game.STONE)), True, (0,0,0))
-        self.display.blit(self.wood_score, (100, 100))
-
-        if game.houseList.__sizeof__() != 0:
+        if len(game.houseList) != 0:
             for house in game.houseList:
                 house.draw()
+        if len(game.houseList) == 4:
+            game.gameStateManager.set_state("end")
+            print('end')
+
+        self.display.blit(self.item_display, (20, 20))
+        self.stone_score = font.render(str(game.STONE), True, (255, 255, 255))
+        self.wood_score = font.render(str(game.WOOD), True, (255, 255, 255))
+        self.display.blit(self.wood_score, (85, 40))
+        self.display.blit(self.stone_score, (190, 40))
 
         self.player.checkmove()
 
@@ -263,10 +274,12 @@ class Village:
         if pygame.mouse.get_pressed()[0] and self.click_protect:
             self.click_protect = False
             for plots in self.plotList:
-                if plots.hitbox.collidepoint(pygame.mouse.get_pos()):
+                if plots.hitbox.collidepoint(pygame.mouse.get_pos()) and game.WOOD >= 5 and game.STONE >= 4:
                     new_house = Buildable(self.display, plots.x, plots.y-76, "graphics/house_mid.png", 5, 4)
                     game.houseList.append(new_house)
-                    print(game.houseList)
+                    self.plotList.remove(plots)
+                    game.WOOD -= 5
+                    game.STONE -= 4
 
 
 
@@ -291,6 +304,30 @@ class Start:
         button_rect = pygame.Rect(84, SCREEN_HEIGHT/2 - current_image.get_height()/2, current_image.get_width(), current_image.get_height())
         if pygame.mouse.get_pressed()[0] and button_rect.collidepoint(pygame.mouse.get_pos()):
             self.gameStateManager.set_state('open_world')
+            game.buttonsfx.play()
+            game.music.play(-1)
+
+        self.display.blit(current_image, (84, SCREEN_HEIGHT/2 - current_image.get_height()/2))
+
+#Win Screen
+class Win:
+    def __init__(self, screen,gameStateManager):
+        self.display = screen
+        self.gameStateManager = gameStateManager
+        self.play_button = pygame.image.load('graphics/exitbutton.png')
+        self.bg = pygame.image.load("graphics/end.png")
+        self.bg = pygame.transform.scale(self.bg, (self.bg.get_width()*sprite_multiplier,self.bg.get_height()*sprite_multiplier))
+
+    def run(self):
+        self.display.blit(self.bg,(0,0))
+        current_image = self.play_button
+        current_image = pygame.transform.scale(current_image, (self.play_button.get_width() * sprite_multiplier, self.play_button.get_height() * sprite_multiplier))
+        button_rect = pygame.Rect(84, SCREEN_HEIGHT/2 - current_image.get_height()/2, current_image.get_width(), current_image.get_height())
+        if pygame.mouse.get_pressed()[0] and button_rect.collidepoint(pygame.mouse.get_pos()):
+            self.gameStateManager.set_state('open_world')
+            game.buttonsfx.play()
+            game.music.play(-1)
+
         self.display.blit(current_image, (84, SCREEN_HEIGHT/2 - current_image.get_height()/2))
 
 
