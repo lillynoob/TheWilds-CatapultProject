@@ -168,7 +168,7 @@ class Open_world:
         self.display.blit(self.bg, (0, 0))
 
         self.player.draw()
-
+        #please commit
         for rock in self.rockList:
             rock.draw()
         for tree in self.treeList:
